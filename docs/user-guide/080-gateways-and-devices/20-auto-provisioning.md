@@ -52,7 +52,7 @@ Jump to:
 
 Clients auto provision a service user, and optionally an asset whose ID is generated from the client's `UNIQUE_ID`, through the [MQTT API](../050-manager-apis.md#mqtt-api-mqtt-broker) using a pair of topics per device, where `UNIQUE_ID` is the CN of the client certificate:
 
-1. Subscribe to `provisioningv2/UNIQUE_ID/response` and wait for the SUBACK. Only the connection that holds this subscription may publish to `provisioning/UNIQUE_ID/request`, and a connection may only hold one provisioning response subscription.
+1. Subscribe to `provisioningv2/UNIQUE_ID/response` and wait for the SUBACK. Only the connection that holds this subscription may publish to `provisioningv2/UNIQUE_ID/request`, and a connection may only hold one provisioning response subscription.
 2. Publish a [challenge request](#x509-challenge-request-message) containing the certificate.
 3. Receive a [challenge](#x509-challenge-message), check it, and sign it with the certificate's private key.
 4. Publish a [provisioning request](#x509-provisioning-request-message) containing the certificate and the signature.
