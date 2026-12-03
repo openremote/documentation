@@ -656,7 +656,16 @@ git show ae2e2fb146accfbcacabbdfb7d7909b23711a284
 
 When other custom-project template updates are also required, compare the existing project with the desired newer template commit and merge those changes in the same way.
 
-##### Commit 1: Apply the formatting
+##### Commit 1: Add the configuration
+
+Commit the synchronized Spotless configuration.
+
+```shell
+git add --all
+git commit -m "Add Spotless configuration"
+```
+
+##### Commit 2: Apply the formatting
 
 Apply Spotless:
 
