@@ -617,8 +617,6 @@ Do not use the `-s ours` merge strategy either. It would record a formatting com
 
 Custom projects reuse the CI/CD workflows of `openremote/core` (see [Custom projects](./170-ci-cd-pipeline.md#custom-projects)). The `custom-review.yml` and `custom-staging.yml` workflows include the Spotless formatting checks, so add Spotless to a project before you migrate it to these workflows.
 
-Projects that still use the previous `ci_cd.yml` workflow commonly reference it from the `main` branch:
-
 ```yaml
 uses: openremote/core/.github/workflows/ci_cd.yml@main
 ```
