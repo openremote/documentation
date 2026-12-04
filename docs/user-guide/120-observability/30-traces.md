@@ -10,8 +10,8 @@ The manager distribution and container image include OpenTelemetry Java agent. T
 `OTEL_JAVAAGENT_ENABLED` environment variable is `true`; tracing is therefore opt-in and the agent is not loaded for
 existing deployments.
 
-No application source instrumentation is used. The agent and its automatic instrumentations are configured with
-standard OpenTelemetry environment variables.
+The agent creates spans through automatic instrumentation.
+Configure it with standard OpenTelemetry environment variables.
 
 ### Docker Compose
 
@@ -52,6 +52,19 @@ or:
 This uses Alloy's OTLP/HTTP receiver on port `4318`.  
 Additional OpenTelemetry Java agent settings, such as sampling, can be supplied through
 `or.env`.
+
+### Find logs for a trace
+
+When the manager logs a message within a valid OpenTelemetry span, its built-in console and file formatters append the trace ID and span ID to the message.
+For example, a message in the Docker logs or `openremote.log` can end with the following fields:
+
+```text
+trace_id=0123456789abcdef0123456789abcdef span_id=0123456789abcdef
+```
+
+Search for the trace ID to find related log messages, or use the span ID to identify a specific operation within the trace.
+These fields also appear for unsampled traces, so you can correlate their log messages even when the trace is unavailable in Tempo.
+Log correlation works with `OTEL_LOGS_EXPORTER=none`.
 
 ### Data safety
 
