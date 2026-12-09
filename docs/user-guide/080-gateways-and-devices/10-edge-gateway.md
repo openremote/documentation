@@ -170,6 +170,44 @@ You can set advanced per-attribute synchronization using the JSON editor. See [G
 
 ![image](img/manager-asset-synchronization.png)
 
+## Gateway asset IDs
+
+The central manager does not store synchronized assets under their edge gateway asset IDs.
+It maps each edge gateway asset ID to a central asset ID based on the ID of the Gateway asset, using one of two mappings:
+
+- **V2** uses the full Gateway asset ID, so gateways that report the same edge asset ID get different central asset IDs.
+  Gateway assets created after the central manager first started on 1.36.0 or later use V2.
+- **V1** uses only the first two characters of the Gateway asset ID.
+  Two gateways that report the same edge asset ID, such as edge gateways cloned from the same installation, can then map it to the same central asset ID.
+  Gateway assets created before that first start keep V1, along with their central asset IDs and history, so upgrading does not require you to register gateways again.
+
+### Resolving asset ID collisions
+
+The central manager rejects a write from a gateway to an asset that belongs to another gateway.
+When two V1 gateways collide, the gateway whose write is rejected fails to synchronize, disconnects, and fails again each time it reconnects.
+The central manager logs a warning for that gateway that includes `Legacy gateway asset IDs can collide`.
+
+To move the affected gateway to V2:
+
+1. Back up the central history of its assets that you need to keep.
+1. Delete its Gateway asset on the central manager.
+   This also deletes its synchronized assets and their history.
+1. Create a new Gateway asset, as described in [Provisioning in the central manager](#1-provisioning-in-the-central-manager).
+1. On the edge gateway, enter the client ID and secret of the new Gateway asset, as described in [Entering credentials in the edge gateway](#2-entering-credentials-in-the-edge-gateway-connection-details).
+
+The edge gateway synchronizes again, and the central manager creates its assets with V2 asset IDs.
+Their history from before the new registration does not carry over.
+Update anything on the central manager that refers to the old asset IDs, such as rules and dashboards.
+The other gateway keeps its asset IDs and history.
+
+:::warning Rolling back below 1.36.0
+
+Back up the central database before you roll back the central manager to a release earlier than 1.36.0.
+Older releases use V1 for every gateway, so they can replace the synchronized assets of V2 gateways, along with their central history.
+When you upgrade again, Gateway assets created while the older release was running use V2, so their synchronized assets are replaced in the same way.
+
+:::
+
 ## Interaction with Gateway Manager UI via Gateway tunnels
 
 On top of the Interaction via the Gateway, you can remotely access the full Manager UI of the Gateway instances of OpenRemote, by creating Gateway tunnels. Note that you first have to [technically configure the (edge) gateway and central instance of OpenRemote to enable the tunnelling set-up](../../developer-guide/070-gateway-tunnelling-setup.md). Next you can access the Manager UI of the Gateway instance via the 'Gateway Tunnels' (Settings) or via a 'Gateway Widget' on the Insights dashboards.
