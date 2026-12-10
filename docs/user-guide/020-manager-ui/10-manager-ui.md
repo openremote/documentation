@@ -245,6 +245,7 @@ _Figure 18. The Logs page to evaluate system behavior._
 
 Super users can temporarily raise or lower the log levels of the manager from the **Log levels** item in the ⋮ menu, without a restart.
 See [Change log levels at runtime](../120-observability/10-logs.md#change-log-levels-at-runtime).
+While an override is active, the page also shows the records those loggers write, as described in [View the log output](../120-observability/10-logs.md#view-the-log-output).
 
 ### Account
 

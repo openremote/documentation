@@ -105,3 +105,75 @@ The `endTime` field takes milliseconds since the Unix epoch or an ISO 8601 date-
   "endTime": 1797000000000
 }
 ```
+
+## View the log output
+
+While an override is active, the **Log levels** page also shows the records that its loggers write, in the **Log output** section.
+Use it when you can't read the console or the log file, for example on a deployment without shell access.
+Otherwise, `docker logs` and `openremote.log` contain the same records, together with the output of all other loggers.
+
+The section shows the newest records first and updates every 3 seconds.
+Until a logger writes a record, it shows **Waiting for log records**.
+Each row shows the **Time** with milliseconds, the **Level**, the **Logger** and the **Message**, including the stack trace if the record has one.
+Hover over the time to see the full date.
+
+![Log output section of an active override that sets org.openremote.container.web.LoggingFilter to FINER, with the Limit selector and FINE records of HTTP requests](img/log-levels-output.png)
+_Figure 3. The log output of an active log level override._
+
+### Which records appear
+
+A record appears when the nearest logger with a level, starting at the record's own logger, is one of the loggers in the override.
+This is the logger whose level decided that the record was logged.
+For the reason in the [note above](#how-an-override-behaves), a **Root (all loggers)** entry therefore doesn't show records from `org.openremote.*` loggers.
+Records from other loggers don't appear, even when they print to the console while the override is active.
+
+### Limits
+
+- The manager keeps the last 5000 records in memory, on that manager only.
+  It clears them when the override ends or when **Change levels** replaces it.
+- **Limit** sets how many rows the section shows: 25, 50 (the default), 100 or 200.
+- **Some records were dropped** means that more records arrived between two updates than the limit shows.
+  Raise the limit or set fewer loggers.
+
+:::tip
+
+To try the log output, set `org.openremote.container.web.LoggingFilter` to FINER and confirm with **Apply anyway**.
+The manager then logs every HTTP request with its path, status and duration, including the requests the page makes every 3 seconds to update the log output.
+
+:::
+
+### Log output REST API
+
+The records are also available through the REST API.
+The operation requires a super user and returns `403 Forbidden` for other users.
+
+```text
+GET /api/{realm}/logging/override/output?after=<sequence>&limit=<limit>
+```
+
+| Parameter | Description                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------ |
+| `after`   | Returns only records with a higher sequence number. Defaults to `0`.                                         |
+| `limit`   | Maximum number of records to return, from 1 to 200. Defaults to `50`. Other values return `400 Bad Request`. |
+
+The response contains the newest records after `after`, oldest first.
+`dropped` is `true` when records after `after` are missing, because the limit cut them off or the manager no longer keeps them.
+To poll, pass the highest `sequence` you received as `after` in the next request.
+Sequence numbers keep increasing across overrides until the manager restarts.
+When there are no records, for example when no override is active, the response leaves out `records` and only contains `dropped`.
+
+```json
+{
+  "records": [
+    {
+      "sequence": 2,
+      "timestamp": 1796904801859,
+      "level": "FINE",
+      "logger": "org.openremote.container.web.LoggingFilter.API",
+      "thread": "WebService task-2",
+      "message": "HTTP request={method=GET, path=/api/realm, ...}, response={tookMillis=9, status=200, ...}"
+    }
+  ],
+  "dropped": false
+}
+```
