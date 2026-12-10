@@ -241,6 +241,11 @@ The logs page shows information, warnings and errors of the different activities
 ![](img/logs-page.png)
 _Figure 18. The Logs page to evaluate system behavior._
 
+### Log levels
+
+Super users can temporarily raise or lower the log levels of the manager from the **Log levels** item in the ⋮ menu, without a restart.
+See [Change log levels at runtime](../120-observability/10-logs.md#change-log-levels-at-runtime).
+
 ### Account
 
 On the Account page you can (re)set you personal information or password. You can also monitor your past sessions or enable 2FA via an Authenticator (default disabled).
