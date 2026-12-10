@@ -42,10 +42,13 @@ Other users don't see the **Log levels** menu item.
 5. Choose **Apply**.
    For FINER and FINEST, the manager first asks you to confirm with **Apply anyway**, because these levels log every attribute event and rules fact change, including their values.
 
+![Set log levels dialog with org.openremote.manager.rules and org.openremote.rules.RulesEngineStats set to FINE and an end time 30 minutes from now](img/log-levels-dialog.png)
+_Figure 1. The Set log levels dialog._
+
 The page shows the override as **Active**, with the loggers and levels, the end time and the time left.
 
 ![Active log level override that sets org.openremote.manager.rules and org.openremote.rules.RulesEngineStats to FINE, with its end time and time left](img/log-levels-override.png)
-_Figure 1. An active log level override._
+_Figure 2. An active log level override._
 
 ### How an override behaves
 
