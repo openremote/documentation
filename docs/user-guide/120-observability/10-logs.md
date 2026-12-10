@@ -118,7 +118,7 @@ Each row shows the **Time** with milliseconds, the **Level**, the **Logger** and
 Hover over the time to see the full date.
 
 ![Log output section of an active override that sets org.openremote.container.web.LoggingFilter to FINER, with the Limit selector and FINE records of HTTP requests](img/log-levels-output.png)
-_Figure 2. The log output of an active log level override._
+_Figure 3. The log output of an active log level override._
 
 ### Which records appear
 
