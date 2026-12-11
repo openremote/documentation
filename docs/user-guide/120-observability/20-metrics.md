@@ -468,13 +468,13 @@ following is based on the default configuration found in `/deployment/query-expo
       <td>pg_connections_used</td>
       <td>gauge</td>
       <td>(none)</td>
-      <td>Count of connections in use</td>
+      <td>Count of client connections in use (excludes background processes)</td>
     </tr>
     <tr>
       <td>pg_connections_free</td>
       <td>gauge</td>
       <td>(none)</td>
-      <td>Count of connections available</td>
+      <td>Count of client connections available before max_connections is reached</td>
     </tr>
     <tr>
       <td>pg_connections_stuck</td>
@@ -498,13 +498,13 @@ following is based on the default configuration found in `/deployment/query-expo
       <td>pg_last_autovacuum_hours</td>
       <td>gauge</td>
       <td>table_name</td>
-      <td>Table hours since last auto vacuum run successfully</td>
+      <td>Table hours since last vacuum (auto or manual) run successfully (-1 if never vacuumed)</td>
     </tr>
     <tr>
       <td>pg_last_autoanalyze_hours</td>
       <td>gauge</td>
       <td>table_name</td>
-      <td>Table hours since last auto analyze run successfully</td>
+      <td>Table hours since last analyze (auto or manual) run successfully (-1 if never analyzed)</td>
     </tr>
     <tr>
       <td>pg_db_disk_size</td>
@@ -552,7 +552,7 @@ following is based on the default configuration found in `/deployment/query-expo
       <td>pg_datapoint_chunks_needing_compression</td>
       <td>gauge</td>
       <td>(none)</td>
-      <td>Asset datapoint table hypertable chunks needing compression count</td>
+      <td>Asset datapoint table hypertable chunks the columnstore policy should already have compressed (over 0 indicates the policy is failing or behind)</td>
     </tr>
     <tr>
       <td>pg_datapoint_chunk_start_weeks</td>
@@ -564,7 +564,19 @@ following is based on the default configuration found in `/deployment/query-expo
       <td>pg_datapoint_chunk_end_weeks</td>
       <td>gauge</td>
       <td>(none)</td>
-      <td>Asset datapoint table newest hypertable chunk in weeks</td>
+      <td>Asset datapoint table weeks since the newest hypertable chunk ends (normally negative, as the chunk being written ends in the future)</td>
+    </tr>
+    <tr>
+      <td>pg_datapoint_chunk_interval_days</td>
+      <td>gauge</td>
+      <td>(none)</td>
+      <td>Asset datapoint table hypertable chunk interval in days used for new chunks (set with OR_DATA_POINTS_CHUNK_INTERVAL_DAYS)</td>
+    </tr>
+    <tr>
+      <td>pg_datapoint_compressed_rowstore_size</td>
+      <td>gauge</td>
+      <td>(none)</td>
+      <td>Asset datapoint size in MB still held in the rowstore (heap, TOAST and indexes) of compressed chunks; should be ~0, growth indicates late data or space not released after compression</td>
     </tr>
     <tr>
       <td>pg_datapoint_chunks_not_analyzed</td>
@@ -579,16 +591,34 @@ following is based on the default configuration found in `/deployment/query-expo
       <td>Asset datapoint table largest uncompressed hypertable chunk in MB</td>
     </tr>
     <tr>
-      <td>pg_datapoint_uncompressed_cache_hit_ratio</td>
+      <td>pg_datapoint_write_rate_per_day</td>
       <td>gauge</td>
       <td>(none)</td>
-      <td>Asset datapoint table cache hit ratio for uncompressed chunks (Aim for 99%+)</td>
+      <td>Asset datapoint data written per day in MB (including indexes), estimated from the current chunk</td>
+    </tr>
+    <tr>
+      <td>pg_datapoint_projected_chunk_size</td>
+      <td>gauge</td>
+      <td>(none)</td>
+      <td>Asset datapoint projected size in MB of the current chunk once full (including indexes)</td>
+    </tr>
+    <tr>
+      <td>pg_datapoint_chunk_memory_ratio</td>
+      <td>gauge</td>
+      <td>(none)</td>
+      <td>Asset datapoint projected current chunk size to shared_buffers ratio (over 1 indicates the chunk interval should be reduced)</td>
+    </tr>
+    <tr>
+      <td>pg_datapoint_uncompressed_blks_hit_total</td>
+      <td>counter</td>
+      <td>(none)</td>
+      <td>Asset datapoint total blocks served from shared_buffers for uncompressed (rowstore) chunk data; cache hit ratio = rate(hit) / (rate(hit) + rate(read)), aim for 99%+</td>
     </tr>
     <tr>
       <td>pg_datapoint_uncompressed_blks_read_total</td>
       <td>counter</td>
       <td>(none)</td>
-      <td>Asset datapoint total physical disk blocks read for uncompressed chunks (Monitor rate with spikes indicate RAM spillover)</td>
+      <td>Asset datapoint total blocks read from outside shared_buffers (OS cache or disk) for uncompressed (rowstore) chunk data (Monitor rate with spikes indicate RAM spillover)</td>
     </tr>
     <tr>
       <td>pg_datapoint_compression_ratio</td>
@@ -606,7 +636,7 @@ following is based on the default configuration found in `/deployment/query-expo
       <td>pg_background_errors</td>
       <td>counter</td>
       <td>(none)</td>
-      <td>Count of errors in background worker processes</td>
+      <td>Count of failed TimescaleDB background job runs (excludes policy_telemetry, which fails when the instance has no internet access)</td>
     </tr>
     <tr>
       <td>pg_timescale_job_total_runs</td>
@@ -643,6 +673,18 @@ following is based on the default configuration found in `/deployment/query-expo
       <td>counter</td>
       <td>(none)</td>
       <td>Total WAL written since statistics reset in MB</td>
+    </tr>
+    <tr>
+      <td>pg_wal_records_total</td>
+      <td>counter</td>
+      <td>(none)</td>
+      <td>Total WAL records generated since statistics reset</td>
+    </tr>
+    <tr>
+      <td>pg_wal_fpi_total</td>
+      <td>counter</td>
+      <td>(none)</td>
+      <td>Total WAL full page images generated since statistics reset (a high share of records means checkpoints are too frequent or wal_compression is off)</td>
     </tr>
     <tr>
       <td>pg_bgwriter_checkpoints_timed_total</td>

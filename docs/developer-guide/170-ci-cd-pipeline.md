@@ -13,8 +13,6 @@ The pipeline is structured using a separation of concerns between environments a
   - `custom-review.yml`, `custom-staging.yml` and `custom-deploy.yml`, which [custom projects](#custom-projects) call from their own workflows.
 - **Job Workflows**: These are reusable workflows (`workflow_call`) that contain the actual steps for specific tasks (like running tests, building dists, or publishing artifacts). Environment workflows call these job workflows, which prevents duplication.
 
-The previous pipeline, `ci_cd.yml`, is kept for custom projects that have not migrated to the new workflows yet.
-
 ### How reusable workflows work
 
 Job workflows are configured as reusable workflows. This allows them to be shared across multiple environments.
