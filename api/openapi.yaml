@@ -2757,6 +2757,12 @@ paths:
               schema:
                 type: string
           description: The requested resource does not exist
+        "409":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: The request conflicts with the current state of the resource
         "500":
           content:
             text/plain:
