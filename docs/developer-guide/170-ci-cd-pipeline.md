@@ -236,7 +236,7 @@ If a task can be optimized or defined within Gradle (such as skipping a task wit
 
 Installing fewer dependencies is an optimization in itself, because every dependency a job installs adds download and setup time. Jobs should therefore only install what they need. For example, `install-browsers.yml` only installs the `chromium-headless-shell` Playwright browser (at the Playwright version from `ui/test/package.json`) instead of all Playwright browsers.
 
-Install shared dependencies once, early in the pipeline. `install-browsers.yml` downloads the Playwright browser once and runs in parallel with the build, before the UI component tests and the UI app test shards start. These jobs then get the browser from an artifact instead of each downloading it themselves. The download time of the Playwright browser differed a lot per shard, so downloading only once also made the pipeline more stable. Likewise, jobs download the build outputs of `install-dist` instead of building them again.
+Install shared dependencies once, early in the pipeline. `install-browsers.yml` downloads the Playwright browser once and runs in parallel with the build, before the UI component tests and the UI app test shards start. These jobs then get the browser from an artifact instead of each downloading it themselves. The download time of the Playwright browser differed a lot per shard, so downloading only once also made the pipeline more stable. Likewise, jobs download the build outputs of `install-dist` instead of building them again. The UI test jobs pass `-PreuseUiTestArtifacts=true`, so Gradle uses the downloaded outputs.
 
 ### Checking out with Git LFS
 

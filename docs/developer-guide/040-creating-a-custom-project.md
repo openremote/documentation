@@ -46,9 +46,12 @@ The [custom-project](https://github.com/openremote/custom-project) repo acts as 
 * `.gitignore` - Typical `.gitignore` file to exclude common build related files/directories (also excluded `*.mbtiles` as these can be very large binary files not suitable for a git repo)
 * `gradlew`/`gradlew.bat` - Gradle wrapper execution script
 * `build.gradle` - Gradle root project build config
+* `testing.gradle` - Gradle test tasks and reports, which the [CI/CD workflows](./170-ci-cd-pipeline.md#custom-projects) use
 * `gradle.properties` - Gradle properties file
 * `settings.gradle` - Gradle multi project config
 * `LICENSE.txt` - Copy of `LICENSE.txt` from main OpenRemote repo
+
+The template uses the same Gradle lifecycle and test tasks as the main OpenRemote repo, see [Building](./020-setting-up-an-ide.md#building) and [Testing](./020-setting-up-an-ide.md#testing).
 
 ### Deployment directory/module
 

@@ -37,6 +37,7 @@ When updating a custom project to a new OpenRemote release, you can follow the s
    1. Docker images: Update the `openremote/manager` image tag in the `docker-compose.yml` file (or environment variable) [NOTE: The OpenRemote CI/CD will auto set `MANAGER_VERSION` env variable based on what is found for `openremote` version in `gradle/libs.versions.toml` so this may not be needed]
    2. Java code: Update the `openremote` version in the `gradle/libs.versions.toml` file
    3. TypeScript code: Update the openremote package dependencies, e.g. using `yarn up -E "@openremote/*@~1.26.0"`
+   4. CI/CD workflows: Update the references to the [`openremote/core` workflows](../../developer-guide/170-ci-cd-pipeline.md#custom-projects) in `.github/workflows`
 3. Check that the code in your custom project still builds correctly using: `./gradlew clean installDist`
 
 ### Using snapshot artifacts

@@ -67,7 +67,20 @@ The following standard NPM scripts are used throughout the components and apps f
 * `modelBuild` - Similar to `modelWatch` but just does a onetime build rather than watching for changes
 * `serve` - Starts `webpack dev server` typically on `http://localhost:9000/[app|demo]/`
 
-The above script names should be used in `package.json` files and then appropriate `build.gradle` files should be added, see existing components, apps, demos for examples. Typically only the `apps` need to be built by `gradle` tasks as typescript should follow project references and compile any dependent components.
+The above script names should be used in `package.json` files and then appropriate `build.gradle` files should be added, see existing components, apps, demos for examples.
+
+Every component and app with a `tsconfig.json` registers an `npmBuild` task, and `./gradlew assemble` runs all of them.
+The `clean`, `assemble`, `check`, and `build` tasks are already provided for all UI projects, so don't register them yourself.
+
+TypeScript only compiles the components that a project references.
+List every OpenRemote package your component or app depends on under `references` in its `tsconfig.json`, either directly or through another reference.
+
+Use the following tasks to check the dependencies:
+
+```shell
+./gradlew checkTsconfigReferences    # Fails when a reference to a dependency is missing
+./gradlew knip                       # Finds unused and missing dependencies in the package.json files
+```
 
 ### Running Manager UI against remote instance
 
