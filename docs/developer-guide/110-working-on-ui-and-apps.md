@@ -78,8 +78,8 @@ List every OpenRemote package your component or app depends on under `references
 Use the following tasks to check the dependencies:
 
 ```shell
-./gradlew checkTsconfigReferences    # Fails when a reference to a dependency is missing
 ./gradlew knip                       # Finds unused and missing dependencies in the package.json files
+./gradlew checkTsconfigReferences    # Fails when a reference to a dependency is missing
 ```
 
 ### Running Manager UI against remote instance
