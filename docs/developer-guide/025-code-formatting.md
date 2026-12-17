@@ -36,7 +36,7 @@ Spotless is included in Gradle's standard `check` lifecycle. Running:
 ```
 
 also runs `spotlessCheck` together with the other configured verification tasks.
-In `openremote/core` and custom projects these include the backend and UI tests, which have their own [prerequisites](./020-setting-up-an-ide.md#testing).
+In `openremote/core` these include the backend and UI tests, and in custom projects the backend tests, which have their own [prerequisites](./020-setting-up-an-ide.md#testing).
 
 Use `spotlessCheck` directly when you only want to check formatting without running the complete verification lifecycle.
 
