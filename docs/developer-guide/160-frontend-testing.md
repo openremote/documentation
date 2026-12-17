@@ -61,7 +61,7 @@ The component tests are used to test individual Lit web components.
 #### Configuration
 
 - **Target:** Any component in the `ui/component/**` directory.
-- **Worker Scope:** Each component runs its own tests in parallel.
+- **Worker Scope:** Each component runs its own tests in parallel. Gradle runs the tests of components that share TypeScript references one component at a time.
 - **Code reuse:** Components may include a `fixtures` directory with test and data fixtures, and reuse fixtures from other components they depend on.
 - **Setup:** The component test setup includes a dedicated app at `ui/test/playwright` (used to display components and serve static files).
 
@@ -98,7 +98,7 @@ Both derive the project name from the directory you pass, so the argument is alw
 | app       | `npx playwright test`                                                |
 | component | `npx tsc -b && npx playwright test`                                  |
 
-3. Add the `npmTest` Gradle task to the `build.gradle` file in the component / app directory so that the CI/CD pipeline knows to run your tests.
+3. Add the `npmTest` Gradle task to the `build.gradle` file in the component / app directory so that the Gradle test tasks and the CI/CD pipeline run your tests.
 
 For a component:
 
@@ -109,21 +109,25 @@ tasks.register('npmTest', Exec) {
 }
 ```
 
-For an app, which installs only the workspaces the test run needs and forwards extra Playwright arguments through the `args` property:
+For an app, which waits for the required services and forwards extra Playwright arguments through the `args` property:
 
 ```groovy
 tasks.register('npmTest', Exec) {
     dependsOn ":ui:test:installTestDeps", ":ui:test:clean"
+    dependsOn rootProject.tasks.named('verifyTestServices')
     commandLine npmCommand("yarn"), "run", "test"
     args((findProperty('args')?.toString()?.tokenize()) ?: [])
 }
 ```
 
-4. Install the required Playwright browser(s):
+4. Install the required Playwright browser:
 
 ```sh
-npx playwright install --with-deps chromium
+./gradlew :ui:test:installBrowsers
 ```
+
+The Gradle test tasks check that Playwright can launch the browser before they prepare and run the tests.
+If system libraries are missing on Linux, install them by running `npx playwright install-deps chromium` in the `ui/test` directory.
 
 See the [Playwright Intro](https://playwright.dev/docs/intro) for more.
 
@@ -132,6 +136,8 @@ See the [Playwright Intro](https://playwright.dev/docs/intro) for more.
 ```sh
 docker compose -p openremote -f profile/dev-testing.yml up -d
 ```
+
+Gradle waits up to 30 seconds for PostgreSQL and Keycloak before it runs the app tests.
 
 > Info: Having the frontend be served by the manager is much faster than serving the frontend using Rspack.
 
@@ -236,18 +242,28 @@ test("My app test", async ({ assetsPage }) => {
 
 ### Running the test
 
-The `npmTest` task runs in every package that registers it, so the directory you point Gradle at decides which tests run:
+Run all frontend tests, or only the component or app tests:
 
 ```sh
-./gradlew npmTest                    # every frontend test
-./gradlew -p ui/component npmTest    # all component tests
-./gradlew -p ui/app npmTest          # all app tests
+./gradlew testUi             # component tests followed by app tests
+./gradlew testUiComponent    # all component tests
+./gradlew testUiApp          # all app tests
 ```
+
+To run the tests of a single component or app, use its `npmTest` task:
+
+```sh
+./gradlew :ui:component:or-element:npmTest
+./gradlew :ui:app:manager:npmTest
+```
+
+These tasks first prepare what the tests need: the generated TypeScript sources and icon fonts for component tests, and the manager with its UI apps for app tests.
+If these are already up to date, pass `-PreuseUiTestArtifacts=true` to skip the preparation.
 
 App packages forward extra Playwright arguments through the `args` property, which is how CI shards the app test run:
 
 ```sh
-./gradlew -p ui/app/manager npmTest -Pargs="--shard=1/4"
+./gradlew testUiApp -Pargs="--shard=1/4"
 ```
 
 While writing or debugging a test, run Playwright directly from the component / app directory instead. [UI mode](https://playwright.dev/docs/test-ui-mode) gives you the watch mode, trace viewer and time travel debugging that the Gradle tasks do not:
@@ -255,6 +271,8 @@ While writing or debugging a test, run Playwright directly from the component / 
 ```sh
 npm test -- --ui
 ```
+
+This does not prepare the manager for app tests, so run `./gradlew installDist` first and again after changing the code under test.
 
 ### Best practices
 

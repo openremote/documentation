@@ -135,11 +135,18 @@ Go to [Working on the UI](./110-working-on-ui-and-apps.md#working-on-an-app-eg-m
 
 ## Building
 
-Our build tooling is `gradle` and building the code is just a matter of executing the following gradle tasks:
+Our build tooling is `gradle` and follows the standard Gradle lifecycle:
 
 ```shell
-./gradlew clean installDist
+./gradlew assemble       # Build the backend and UI artifacts
+./gradlew check          # Run the tests and the formatting, dependency, and translation checks
+./gradlew build          # Build and verify everything, the normal command before opening a pull request
+./gradlew installDist    # Prepare the runnable Manager and the files for building Docker images
 ```
+
+Add `clean` for a clean build, for example `./gradlew clean assemble`.
+`assemble` does not prepare the files for building Docker images, so run `installDist` before you build them, see [Docker Compose profiles](./030-docker-compose-profiles.md).
+`check` and `build` include all tests, so make sure the prerequisites in [Testing](#testing) are in place.
 
 ## Testing
 
@@ -147,8 +154,22 @@ Our test suite is mostly integration tests located in the `/test` module and the
 
 Unit tests are located within each related module and can just be directly executed.
 
-If you want to run the tests, execute:
+The UI tests also require a browser, see [Frontend testing](./160-frontend-testing.md#prerequisites).
+
+Run all tests, or only the group you need:
 
 ```shell
-./gradlew test
+./gradlew test                      # Backend tests followed by UI tests
+./gradlew testBackend               # Backend unit tests followed by integration tests
+./gradlew testBackendUnit           # Backend unit tests only
+./gradlew testBackendIntegration    # Backend integration tests only
+./gradlew testUi                    # UI component tests followed by app tests
+```
+
+Gradle waits up to 30 seconds for the `keycloak` and `postgres` services before it runs tests that need them, and fails with the command to start them when they are not available.
+
+To get a combined report of the backend unit tests in `build/reports/tests/test/aggregated-results/index.html`, run:
+
+```shell
+./gradlew testBackendUnit unitTestReport
 ```
