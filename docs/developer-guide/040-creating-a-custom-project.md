@@ -51,7 +51,7 @@ The [custom-project](https://github.com/openremote/custom-project) repo acts as 
 * `settings.gradle` - Gradle multi project config
 * `LICENSE.txt` - Copy of `LICENSE.txt` from main OpenRemote repo
 
-The template uses the same Gradle lifecycle and test tasks as the main OpenRemote repo, see [Building](./020-setting-up-an-ide.md#building) and [Testing](./020-setting-up-an-ide.md#testing).
+The template uses the same Gradle lifecycle and backend test tasks as the main OpenRemote repo, see [Building](./020-setting-up-an-ide.md#building) and [Testing](./020-setting-up-an-ide.md#testing).
 
 ### Deployment directory/module
 
