@@ -1,6 +1,6 @@
 # Simulator
 
-Simulate a connection to an external service, useful during development when the real service is un-available etc. It can also be used to automatically replay a fixed set of simulated values over a repeating 24h period, or configured with a custom schedule.
+Simulate a connection to an external service, useful during development when the real service is un-available etc. It can also be used to replay a fixed set of simulated values, once by default or repeatedly with a custom schedule.
 
 ## Agent configuration
 There is no configuration required on the agent for this protocol.
@@ -11,8 +11,8 @@ For attributes linked to this agent, the following describes the supported agent
 
 | Field | Description | Value type | Required |
 | ------------- | ------------- | ------------- | ------------- |
-| `replayData` | A dataset of values that should be replayed (i.e. written to the linked attribute) in a continuous loop | [SimulatorReplayDatapoint[]](https://github.com/openremote/core/blob/main/model/src/main/java/org/openremote/model/simulator/SimulatorReplayDatapoint.java) | N |
-| `schedule` | When defined overwrites the default 24h dataset length and how it is replayed. | [SimulatorProtocol.Schedule](https://github.com/openremote/core/blob/main/agent/src/main/java/org/openremote/agent/protocol/simulator/SimulatorProtocol.java) | N |
+| `replayData` | A dataset of values that should be replayed (i.e. written to the linked attribute) according to the `schedule` | [SimulatorReplayDatapoint[]](https://github.com/openremote/core/blob/main/model/src/main/java/org/openremote/model/simulator/SimulatorReplayDatapoint.java) | N |
+| `schedule` | When and how often the dataset is replayed. Defaults to once, from the start of the current day in UTC until the last value. | [SimulatorProtocol.Schedule](https://github.com/openremote/core/blob/main/agent/src/main/java/org/openremote/agent/protocol/simulator/SimulatorProtocol.java) | N |
 | `timezone` | The timezone the Simulator should follow when replaying the dataset. | [TimeZone](https://github.com/openremote/core/blob/main/agent/src/main/java/org/openremote/agent/protocol/simulator/SimulatorAgentLink.java) | N |
 
 ## Additional info
@@ -22,10 +22,10 @@ The `has predicted data points` configuration item will cause the dataset of the
 
 ![](img/simulator-chart.png)
 
-If the `replayData` contains data points scheduled after the default 24 hours or the recurrence rule, the data points will be ignored.
+If the `replayData` contains data points scheduled after the end of the `schedule`, the data points will be ignored.
 
 ### Simulator Replay Datapoints
-Attributes linked to this agent that have a `replayData` field in their Agent Link will cause the values within to be replayed over a 24h period in a continuous loop, unless a schedule is configured. Each `SimulatorReplayDatapoint` value must have a `timestamp` (seconds offset from midnight `00:00` in the system time of the machine that hosts the manager) and a `value`, this value will then be written to the attribute at the specified seconds offset from midnight each day.
+Attributes linked to this agent that have a `replayData` field in their Agent Link will cause the values within to be replayed according to the schedule. Each `SimulatorReplayDatapoint` value must have a `timestamp` (seconds after the start of the occurrence) and a `value`, this value will then be written to the attribute at that time.
 
 ### Schedule
 The schedule can be set to occur only once by selecting "Plan an occurrence". This will allow a period to be specified where the data will be replayed. Any datapoints specified to be replayed after the end date are ignored.
