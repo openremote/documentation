@@ -1,0 +1,7 @@
+{
+  "label": "Guidelines",
+  "link": {
+    "type": "generated-index",
+    "description": "Rules for code across OpenRemote, each with its reasoning."
+  }
+}

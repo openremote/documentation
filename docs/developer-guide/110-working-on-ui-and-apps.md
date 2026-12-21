@@ -29,6 +29,11 @@ The following environment variables can be set when running `npm run serve` usin
 Components are published as ES6 modules (for use in bundlers like webpack) and are also pre-bundled for direct consumption.
 
 
+## Date and time inputs
+
+See [Working with time](./005-guidelines/10-working-with-time.md) for the rules on showing and editing dates and times.
+
+
 ## UI development
 
 Doing development on the UI means working on any of: 
