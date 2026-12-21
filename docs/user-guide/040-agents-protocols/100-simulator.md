@@ -46,3 +46,28 @@ If the schedule is not provided it defaults to the start of the current day and 
 
 ### Timezone
 The timezone parameter allows the replay data to follow any specified timezone. Upon adding a new SimulatorAgentLink the timezone parameter will be added with the users' timezone. If not specified will fall back to UTC.
+
+## Time and time zones
+
+A schedule is defined on the clock of the agent link's `timezone`, so "08:00" means 08:00 wherever that time zone says it is.
+Only the start of a run is a clock time.
+The replay offsets are elapsed time: a value fires that many seconds after the run starts, also across a daylight saving time (DST) change.
+
+| Field                            | In JSON                                                    | Meaning                                       |
+| -------------------------------- | ---------------------------------------------------------- | --------------------------------------------- |
+| `schedule.start`, `schedule.end` | Epoch milliseconds, whose UTC reading is the date and time | A date and time on the clock of `timezone`    |
+| `schedule.recurrence`            | RFC 5545 RRULE string, with `UNTIL` without a `Z`          | Recurrences on the clock of `timezone`        |
+| `replayData[].timestamp`         | Number                                                     | Seconds after the start of the run            |
+| `timezone`                       | IANA name, such as `Europe/Amsterdam`                      | The time zone of the schedule, UTC if not set |
+
+A run that starts in the time the clocks skip in spring starts later by the length of the jump, and a run that starts in the time they repeat in autumn starts at the first of the two.
+On those days a daily run is shorter or longer by the length of the jump, usually an hour.
+A value at 10800 seconds in a daily run from 00:00 in `Europe/Amsterdam`, for example, fires at 03:00 on most days, at 04:00 on 29 March 2026, and at the second 02:00 on 25 October 2026.
+A dataset meant to follow the clock, such as the occupancy of a car park at 08:00, therefore is off by the length of the jump on those days.
+
+Predicted datapoints use the same calculation as the live replay, so they match it.
+
+Values are instants, and a chart shows them in the time zone of the person viewing it.
+A value scheduled at 09:00 in `America/New_York` therefore shows at 15:00 to a user in Amsterdam.
+
+See [Working with time](../../developer-guide/005-guidelines/10-working-with-time.md) for the rules behind this, such as [clock times across a DST change](../../developer-guide/005-guidelines/10-working-with-time.md#clock-times-across-a-dst-change).
