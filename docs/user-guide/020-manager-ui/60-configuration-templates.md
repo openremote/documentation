@@ -74,8 +74,8 @@ It applies the template to the asset as you are editing it, and you save or disc
 1. Select the asset on the Assets page and click `Modify`.
 2. Click `Import` in the header of the Attributes panel.
 3. Click `Select file`, choose a template file, and click `Next`.
-4. Check the preview: the **Matched attributes** are imported, and the attributes listed under **Attribute name or type not found** are skipped. See [How attributes are matched](#how-attributes-are-matched).
-5. If the preview shows `Next`, click it, fill in the [parameters](#template-parameters) for the matched attributes, and click `Import`. Otherwise, click `Import` directly.
+4. Check the preview: the **Matched attributes** are imported, and the attributes listed under **Attribute name or type not found** are skipped. Optional attributes that the asset lacks are listed under **Add optional attributes** and selected; clear those you do not want to add. See [How attributes are matched](#how-attributes-are-matched).
+5. If the preview shows `Next`, click it, fill in the [parameters](#template-parameters) for the imported attributes, and click `Import`. Otherwise, click `Import` directly.
 6. Check the imported configuration items in the Attributes panel and click `Save`.
 
 Click `Back` to return to the previous step, or close the dialog to cancel the import without changing the asset.
@@ -96,23 +96,27 @@ Imported changes to other attributes are not saved.
 
 The template is checked against the asset as you are editing it, including unsaved changes.
 An attribute of the template is imported when the asset has an attribute with exactly the same name and value type, and that attribute is defined by the asset type of the asset.
+An attribute the asset lacks can still be added when its asset type defines it as optional with the same value type.
 
 | Attribute of the template                                         | Result                             |
 | :---------------------------------------------------------------- | :--------------------------------- |
 | The asset has an attribute with the same name and value type      | Imported, listed as matched        |
-| The asset has no attribute with this name                         | Skipped                            |
+| The asset lacks it, and its asset type defines it as optional     | Added when selected, without value |
+| The asset lacks it otherwise                                      | Skipped                            |
 | The attribute of the asset has another value type                 | Skipped, the type is never changed |
 | The attribute was added to the asset alone, not by its asset type | Skipped                            |
 
 The asset type in the template does not have to match the asset you import into.
 A template exported from one asset type can be imported into another asset type that shares attributes with it.
-If no attribute can be imported, the import is rejected and the skipped attributes are listed.
+An optional attribute is added without a value.
+If the template holds a constraint on it that rejects an empty value, such as `notBlank`, the attribute is skipped.
+If no attribute can be imported or added, the import is rejected and the skipped attributes are listed.
 
 ### Template parameters
 
 Some fields of an agent link differ per asset or per instance, such as the agent it links to.
 These fields are template parameters: on import you confirm or replace their values before the template is applied.
-Only the agent links of matched attributes have parameters, so the parameter step is left out when none of them holds an agent link.
+Only the agent links of matched attributes and selected optional attributes have parameters, so the parameter step is left out when none of them holds an agent link.
 
 | Parameter    | Agent links                                                                       | Input                                                                               |
 | :----------- | :-------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------- |
@@ -249,6 +253,8 @@ It returns `400` if there is nothing to export.
 The import endpoint takes the asset as you are editing it as `draft` and the template file contents as text in `document`.
 It returns what the import would do, with the skipped attributes and the patched attributes of the draft, and stores nothing.
 To import, apply the returned `patchedAttributes` to the asset and save it with the [asset update endpoint](../../rest-api/update-asset.api.mdx).
+Optional attributes that the draft lacks are listed in `optionalAttributes` and returned in `patchedOptionalAttributes` with the imported configuration items.
+Add those you want to the patched attributes before saving.
 A template that cannot be imported returns `400` with the reason in `failure` and, where known, its place in `failureLocation`.
 A draft that no longer matches the stored asset returns `409`.
 Template parameters are not resolved by the API, so set agent IDs and other parameters in the patched attributes yourself.
